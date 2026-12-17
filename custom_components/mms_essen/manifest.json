@@ -1,7 +1,12 @@
 {
   "domain": "mms_essen",
   "name": "MMS Essensbestellung (Kita/Schule)",
-  "codeowners": ["@LucasRll"],
+  "categories": [
+    "local_services"
+  ],
+  "codeowners": [
+    "@LucasRll"
+  ],
   "config_flow": true,
   "documentation": "https://github.com/LucasRll/ha-mms-essen",
   "integration_type": "service",
