@@ -1,0 +1,125 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "MMS Essensbestellung",
+        "description": "Credentials of the ordering web app. The client (Mandant) ID can be found in /assets/enviroment.config.json of the ordering site.",
+        "data": {
+          "mandant_id": "Client (Mandant) ID",
+          "username": "Customer number / login",
+          "password": "Password"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Re-authenticate",
+        "description": "Please enter the password for {username} again.",
+        "data": {
+          "password": "Password"
+        }
+      },
+      "reconfigure": {
+        "data": {
+          "username": "Customer number / login",
+          "password": "Password"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Invalid credentials",
+      "cannot_connect": "Cannot connect",
+      "unknown": "Unknown error"
+    },
+    "abort": {
+      "already_configured": "Account already configured",
+      "reauth_successful": "Re-authentication successful",
+      "reconfigure_successful": "Reconfiguration successful",
+      "unique_id_mismatch": "This is a different account"
+    }
+  },
+  "entity": {
+    "switch": {
+      "next_day": {
+        "name": "{menu} next delivery day"
+      }
+    },
+    "calendar": {
+      "meals": {
+        "name": "Meals"
+      }
+    },
+    "sensor": {
+      "ordered_today": {
+        "name": "Ordered today"
+      },
+      "menu_today": {
+        "name": "Menu today"
+      },
+      "menu_next_day": {
+        "name": "Menu next day"
+      },
+      "next_ordered_day": {
+        "name": "Next meal day"
+      },
+      "next_deadline": {
+        "name": "Next order deadline"
+      },
+      "upcoming_total": {
+        "name": "Upcoming orders total"
+      }
+    }
+  },
+  "services": {
+    "order": {
+      "name": "Order meals",
+      "description": "Orders meals for a day or date range. Weekends and closure days are skipped.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Account",
+          "description": "Only needed if several accounts are configured."
+        },
+        "start_date": {
+          "name": "Start date",
+          "description": "First day."
+        },
+        "end_date": {
+          "name": "End date",
+          "description": "Last day (optional, defaults to start date)."
+        },
+        "menus": {
+          "name": "Menus",
+          "description": "Menu names, e.g. fruhstuck, variables_menu, vesper. Empty = all."
+        },
+        "skip_late": {
+          "name": "Skip late days",
+          "description": "Skip days past the order/cancel deadline instead of failing."
+        }
+      }
+    },
+    "cancel": {
+      "name": "Cancel meals",
+      "description": "Cancels meals for a day or date range.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Account",
+          "description": "Only needed if several accounts are configured."
+        },
+        "start_date": {
+          "name": "Start date",
+          "description": "First day."
+        },
+        "end_date": {
+          "name": "End date",
+          "description": "Last day (optional, defaults to start date)."
+        },
+        "menus": {
+          "name": "Menus",
+          "description": "Menu names, e.g. fruhstuck, variables_menu, vesper. Empty = all."
+        },
+        "skip_late": {
+          "name": "Skip late days",
+          "description": "Skip days past the order/cancel deadline instead of failing."
+        }
+      }
+    }
+  }
+}

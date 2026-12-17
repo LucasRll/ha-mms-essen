@@ -1,0 +1,48 @@
+order:
+  fields:
+    config_entry_id:
+      selector:
+        config_entry:
+          integration: mms_essen
+    start_date:
+      required: true
+      example: "2027-01-11"
+      selector:
+        date:
+    end_date:
+      example: "2027-01-15"
+      selector:
+        date:
+    menus:
+      example: '["vesper"]'
+      selector:
+        text:
+          multiple: true
+    skip_late:
+      default: false
+      selector:
+        boolean:
+cancel:
+  fields:
+    config_entry_id:
+      selector:
+        config_entry:
+          integration: mms_essen
+    start_date:
+      required: true
+      example: "2027-01-11"
+      selector:
+        date:
+    end_date:
+      example: "2027-01-15"
+      selector:
+        date:
+    menus:
+      example: '["fruhstuck", "variables_menu", "vesper"]'
+      selector:
+        text:
+          multiple: true
+    skip_late:
+      default: false
+      selector:
+        boolean:

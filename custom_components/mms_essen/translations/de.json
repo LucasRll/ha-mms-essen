@@ -1,0 +1,125 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "MMS Essensbestellung",
+        "description": "Zugangsdaten der Bestellseite (z. B. bestellung-boerdekueche-md.de). Die Mandanten-ID steht in /assets/enviroment.config.json der Bestellseite.",
+        "data": {
+          "mandant_id": "Mandanten-ID",
+          "username": "Kundennummer / Login",
+          "password": "Passwort"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Erneut anmelden",
+        "description": "Bitte das Passwort für {username} neu eingeben.",
+        "data": {
+          "password": "Passwort"
+        }
+      },
+      "reconfigure": {
+        "data": {
+          "username": "Kundennummer / Login",
+          "password": "Passwort"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Anmeldung fehlgeschlagen",
+      "cannot_connect": "Server nicht erreichbar",
+      "unknown": "Unbekannter Fehler"
+    },
+    "abort": {
+      "already_configured": "Konto ist bereits eingerichtet",
+      "reauth_successful": "Erfolgreich erneut angemeldet",
+      "reconfigure_successful": "Erfolgreich geändert",
+      "unique_id_mismatch": "Das ist ein anderes Konto"
+    }
+  },
+  "entity": {
+    "switch": {
+      "next_day": {
+        "name": "{menu} nächster Liefertag"
+      }
+    },
+    "calendar": {
+      "meals": {
+        "name": "Essen"
+      }
+    },
+    "sensor": {
+      "ordered_today": {
+        "name": "Heute bestellt"
+      },
+      "menu_today": {
+        "name": "Menü heute"
+      },
+      "menu_next_day": {
+        "name": "Menü nächster Tag"
+      },
+      "next_ordered_day": {
+        "name": "Nächster Essenstag"
+      },
+      "next_deadline": {
+        "name": "Nächster Bestellschluss"
+      },
+      "upcoming_total": {
+        "name": "Bestellsumme kommende Wochen"
+      }
+    }
+  },
+  "services": {
+    "order": {
+      "name": "Essen bestellen",
+      "description": "Bestellt Essen für einen Tag oder Zeitraum. Wochenenden und Schließtage werden übersprungen.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Konto",
+          "description": "Nur nötig, wenn mehrere Konten eingerichtet sind."
+        },
+        "start_date": {
+          "name": "Von",
+          "description": "Erster Tag."
+        },
+        "end_date": {
+          "name": "Bis",
+          "description": "Letzter Tag (optional, Standard: nur Von-Tag)."
+        },
+        "menus": {
+          "name": "Menüs",
+          "description": "Menünamen, z. B. fruhstuck, variables_menu, vesper. Leer = alle."
+        },
+        "skip_late": {
+          "name": "Verspätete überspringen",
+          "description": "Tage nach Bestell-/Abbestellschluss überspringen statt mit Fehler abzubrechen."
+        }
+      }
+    },
+    "cancel": {
+      "name": "Essen abbestellen",
+      "description": "Bestellt Essen für einen Tag oder Zeitraum ab.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Konto",
+          "description": "Nur nötig, wenn mehrere Konten eingerichtet sind."
+        },
+        "start_date": {
+          "name": "Von",
+          "description": "Erster Tag."
+        },
+        "end_date": {
+          "name": "Bis",
+          "description": "Letzter Tag (optional, Standard: nur Von-Tag)."
+        },
+        "menus": {
+          "name": "Menüs",
+          "description": "Menünamen, z. B. fruhstuck, variables_menu, vesper. Leer = alle."
+        },
+        "skip_late": {
+          "name": "Verspätete überspringen",
+          "description": "Tage nach Bestell-/Abbestellschluss überspringen statt mit Fehler abzubrechen."
+        }
+      }
+    }
+  }
+}
