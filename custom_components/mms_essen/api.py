@@ -59,6 +59,10 @@ class MmsApiError(MmsError):
         self.data = data
 
 
+class MmsResponseError(MmsError):
+    """The server answered with data this client does not understand (API changed?)."""
+
+
 class MmsDeadlineError(MmsError):
     """An order or cancellation was requested after the deadline."""
 
@@ -176,6 +180,8 @@ class MmsClient:
         self._token_time = 0.0
         self._lock = asyncio.Lock()
         self.account: Account | None = None
+        # last response per command, for diagnostics
+        self.last_responses: dict[str, Any] = {}
 
     # ------------------------------------------------------------------ http
     async def _post(self, endpoint: str, command: str, parameter: dict[str, Any]) -> Any:
@@ -196,7 +202,8 @@ class MmsClient:
         except (aiohttp.ClientError, asyncio.TimeoutError, json.JSONDecodeError) as err:
             raise MmsConnectionError(f"{command}: {err}") from err
         if not isinstance(data, dict):
-            raise MmsConnectionError(f"Unexpected response for {command}")
+            raise MmsResponseError(f"Unexpected response for {command}")
+        self.last_responses[command] = {k: v for k, v in data.items() if k != "token"}
         if data.get("token"):
             self._token = data["token"]
             self._token_time = time.monotonic()
@@ -222,6 +229,8 @@ class MmsClient:
         )
         if not self._token or not isinstance(content, dict):
             raise MmsAuthError("Login returned no token")
+        if not content.get("bestellerId"):
+            raise MmsResponseError("Login response has no bestellerId")
         participant = content.get("essensteilnehmer") or {}
         facility = content.get("einrichtung") or {}
         self.account = Account(
@@ -288,8 +297,16 @@ class MmsClient:
             orders = await self._raw_orders(start, end)
         return self._merge(plan, orders)
 
-    def _merge(self, plan: dict[str, Any], orders: dict[str, Any]) -> dict[date, Day]:
+    def _merge(self, plan: Any, orders: Any) -> dict[date, Day]:
+        try:
+            return self._merge_raw(plan, orders)
+        except (KeyError, TypeError, ValueError, AttributeError) as err:
+            raise MmsResponseError(f"Cannot parse menu plan/orders: {err!r}") from err
+
+    def _merge_raw(self, plan: dict[str, Any], orders: dict[str, Any]) -> dict[date, Day]:
         assert self.account
+        if "kunden" not in plan or "kunden" not in orders:
+            raise KeyError("kunden")
         bid = self.account.besteller_id
         texts = plan.get("menuetexte") or {}
         plan_days = ((plan.get("kunden") or {}).get(bid) or {}).get("speisePlanTage") or {}
@@ -346,7 +363,7 @@ class MmsClient:
             days = self._merge(plan, raw)
             kunde = (raw.get("kunden") or {}).get(bid)
             if not kunde:
-                raise MmsApiError("No order data returned for customer")
+                raise MmsResponseError("No order data returned for customer")
 
             # start from "no change" for every menu in the range
             for raw_day in (kunde.get("tage") or {}).values():
@@ -404,7 +421,7 @@ class MmsClient:
             if after[date.fromisoformat(c["date"])].menus[c["group"]].quantity != c["quantity"]
         ]
         if failed:
-            raise MmsApiError(f"Server did not apply all changes: {failed}")
+            raise MmsResponseError(f"Server did not apply all changes: {failed}")
         total = ((committed.get("kunden") or {}).get(bid) or {}).get("gesamtPreis") or {}
         return {"changed": changed, "unchanged": unchanged, "total": total.get("betrag")}
 

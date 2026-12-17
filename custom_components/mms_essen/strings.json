@@ -121,5 +121,15 @@
         }
       }
     }
+  },
+  "issues": {
+    "api_changed": {
+      "title": "Meal ordering for {title}: unexpected server response",
+      "description": "The RCS-MMS server answered in a way this integration does not understand. The ordering API has probably changed.\n\nError: `{error}`\n\nUntil this is fixed, menus and orders in Home Assistant may be missing or outdated. Please check orders on the ordering website and report the problem at {url} (attach the diagnostics download of the integration; personal data is removed).\n\nThis message disappears automatically once updates work again."
+    },
+    "unreachable": {
+      "title": "Meal ordering for {title}: server not reachable",
+      "description": "The last {count} updates failed.\n\nError: `{error}`\n\nThe ordering server or your internet connection may be down. Orders and cancellations from Home Assistant do not work right now. This message disappears automatically once the server is reachable again."
+    }
   }
 }

@@ -16,6 +16,9 @@ official. It was reverse engineered from the web app and may break when the vend
 - **Actions** `mms_essen.order` and `mms_essen.cancel` for a single day or a date range, with response data.
   Weekends and closure days are skipped. Deadlines are checked before anything is sent.
 - Every change is validated by the server first and verified afterwards.
+- **Repairs**: if the server answers in an unexpected format (API changed) or is unreachable for 3 hours,
+  Home Assistant shows a message under *Settings → Repairs*. It disappears once updates work again.
+- **Diagnostics download** with personal data (names, IDs, contact and bank data, password) removed.
 
 ## Installation
 
@@ -94,6 +97,12 @@ All calls are JSON `POST`s to `https://proxy.mms-rcs.de/{login|public|call}` wit
 | `speiseplan/kundeAPI_1_5_1` | Menu plan with prices and deadlines |
 | `bestellungen/getAPI_1_5` | Current orders (`mengeAlt`) |
 | `bestellungen/validate` / `bestellungen/commit` | Change orders: same payload as `getAPI_1_5`, with `mengeNeu` set |
+
+## Reporting problems
+
+Open an [issue](https://github.com/LucasRll/ha-mms-essen/issues) and attach the diagnostics:
+*Settings → Devices & services → MMS Essensbestellung → ⋮ → Download diagnostics*.
+It contains the menu plan and the last raw server responses, which is usually enough to adapt to API changes.
 
 ## Development
 

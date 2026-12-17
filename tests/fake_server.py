@@ -22,6 +22,8 @@ class FakeMms:
         self.plan = plan
         self.orders = copy.deepcopy(orders)
         self.reject_next_commit = False
+        self.break_plan = False  # simulate an API change
+        self.http_error = False  # simulate an outage
 
     def _token(self) -> str:
         self.token_n += 1
@@ -54,6 +56,8 @@ class FakeMms:
     async def call(self, request: web.Request) -> web.Response:
         body = await request.json()
         self.calls.append(body)
+        if self.http_error:
+            return web.Response(status=502, text="Bad Gateway")
         if not str(body.get("token", "")).startswith("TOKEN"):
             return web.json_response({"code": 7004, "content": "Token ungültig"})
         p = body["parameter"]
@@ -63,6 +67,8 @@ class FakeMms:
             k = c["kunden"][self.bid]
             k["speisePlanTage"] = self._slice(k["speisePlanTage"], p["von"], p["bis"])
             content = c
+            if self.break_plan:
+                content = {"tage": c["kunden"]}  # renamed structure
         elif cmd == "bestellungen/getAPI_1_5":
             c = copy.deepcopy(self.orders)
             k = c["kunden"][self.bid]

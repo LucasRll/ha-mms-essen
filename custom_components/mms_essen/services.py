@@ -13,7 +13,7 @@ from homeassistant.helpers import config_validation as cv
 from homeassistant.util import dt as dt_util
 from homeassistant.util import slugify
 
-from .api import MmsDeadlineError, MmsError, date_range
+from .api import MmsDeadlineError, MmsError, MmsResponseError, date_range
 from .const import (
     ATTR_CONFIG_ENTRY_ID,
     ATTR_END_DATE,
@@ -82,6 +82,9 @@ async def _handle(call: ServiceCall, quantity: int) -> ServiceResponse:
 
     try:
         days = await coordinator.client.get_days(start, end)
+    except MmsResponseError as err:
+        coordinator.report_api_error(err)
+        raise HomeAssistantError(str(err)) from err
     except MmsError as err:
         raise HomeAssistantError(str(err)) from err
 
@@ -108,6 +111,9 @@ async def _handle(call: ServiceCall, quantity: int) -> ServiceResponse:
         result = await coordinator.client.set_orders(changes, now)
     except MmsDeadlineError as err:
         raise ServiceValidationError(str(err)) from err
+    except MmsResponseError as err:
+        coordinator.report_api_error(err)
+        raise HomeAssistantError(str(err)) from err
     except MmsError as err:
         raise HomeAssistantError(str(err)) from err
     finally:

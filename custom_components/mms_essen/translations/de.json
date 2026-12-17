@@ -121,5 +121,15 @@
         }
       }
     }
+  },
+  "issues": {
+    "api_changed": {
+      "title": "Essensbestellung für {title}: unerwartete Serverantwort",
+      "description": "Der RCS-MMS-Server hat in einem Format geantwortet, das diese Integration nicht versteht. Wahrscheinlich hat sich die Bestell-API geändert.\n\nFehler: `{error}`\n\nBis das behoben ist, können Speiseplan und Bestellungen in Home Assistant fehlen oder veraltet sein. Bitte Bestellungen auf der Bestellseite prüfen und das Problem unter {url} melden (mit dem Diagnose-Download der Integration; persönliche Daten sind entfernt).\n\nDiese Meldung verschwindet von selbst, sobald die Aktualisierung wieder funktioniert."
+    },
+    "unreachable": {
+      "title": "Essensbestellung für {title}: Server nicht erreichbar",
+      "description": "Die letzten {count} Aktualisierungen sind fehlgeschlagen.\n\nFehler: `{error}`\n\nDer Bestellserver oder deine Internetverbindung ist vermutlich gestört. Bestellen und Abbestellen aus Home Assistant funktioniert gerade nicht. Diese Meldung verschwindet von selbst, sobald der Server wieder erreichbar ist."
+    }
   }
 }

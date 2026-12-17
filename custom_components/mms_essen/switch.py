@@ -10,7 +10,7 @@ from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.util import dt as dt_util
 
-from .api import MmsError
+from .api import MmsError, MmsResponseError
 from .coordinator import MmsConfigEntry, MmsCoordinator
 from .entity import MmsEntity
 
@@ -76,6 +76,9 @@ class MmsNextDaySwitch(MmsEntity, SwitchEntity):
             raise HomeAssistantError("No upcoming day can be changed")
         try:
             await self.coordinator.client.set_orders({target[0].day: {self._group: quantity}}, dt_util.now())
+        except MmsResponseError as err:
+            self.coordinator.report_api_error(err)
+            raise HomeAssistantError(str(err)) from err
         except MmsError as err:
             raise HomeAssistantError(str(err)) from err
         finally:
