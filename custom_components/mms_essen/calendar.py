@@ -9,8 +9,20 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.util import dt as dt_util
 
+from .api import Menu
 from .coordinator import MmsConfigEntry, MmsCoordinator
 from .entity import MmsEntity
+
+
+def _describe(menu: Menu) -> str:
+    lines = [f"{menu.name}: {menu.clean_text}" if menu.clean_text != menu.name else menu.name]
+    if menu.allergens:
+        lines.append("Allergene: " + ", ".join(menu.allergens))
+    if menu.ingredients:
+        lines.append("Inhaltsstoffe: " + ", ".join(menu.ingredients))
+    if menu.additives:
+        lines.append("Zusatzstoffe: " + ", ".join(menu.additives))
+    return "\n".join(lines)
 
 
 async def async_setup_entry(
@@ -44,9 +56,7 @@ class MmsCalendar(MmsEntity, CalendarEntity):
                     start=d,
                     end=d + timedelta(days=1),
                     summary="Essen: " + ", ".join(m.name for m in menus),
-                    description="\n".join(
-                        f"{m.name}: {m.clean_text}" if m.clean_text != m.name else m.name for m in menus
-                    ),
+                    description="\n\n".join(_describe(m) for m in menus),
                     uid=f"{self.unique_id}_{d.isoformat()}",
                 )
             )

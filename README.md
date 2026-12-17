@@ -16,6 +16,10 @@ official. It was reverse engineered from the web app and may break when the vend
 - **Actions** `mms_essen.order` and `mms_essen.cancel` for a single day or a date range, with response data.
   Weekends and closure days are skipped. Deadlines are checked before anything is sent.
 - Every change is validated by the server first and verified afterwards.
+- **Allergens, ingredients and additives in plain text**: codes in menu texts like `(a1,d,g,3`
+  are decoded (e.g. *Gluten (Weizen), Fisch, Milch, mit Farbstoff*) and removed from the displayed text.
+  They are available as attributes `allergens`, `ingredients` and `additives` on the menu sensors and
+  switches, and in the calendar event description. The code tables are in `codes.py`.
 - **Repairs**: if the server answers in an unexpected format (API changed) or is unreachable for 3 hours,
   Home Assistant shows a message under *Settings → Repairs*. It disappears once updates work again.
 - **Diagnostics download** with personal data (names, IDs, contact and bank data, password) removed.

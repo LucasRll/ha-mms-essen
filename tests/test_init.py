@@ -78,6 +78,8 @@ async def test_entities(hass: HomeAssistant, setup) -> None:
     assert hass.states.get(_eid(hass, "sensor", "menu_today")).state.startswith("Pancakes")
     menu = hass.states.get(_eid(hass, "sensor", "menu_next_day"))
     assert menu.state.startswith("Backfischfilet")
+    assert menu.attributes["allergens"] == ["Gluten (Weizen)", "Fisch", "Milch", "Haselnüsse"]
+    assert menu.attributes["additives"] == ["mit Farbstoff"]
     # next changeable day for Vesper is 18.12. (deadline 07:30), not ordered yet
     vesper = hass.states.get(_eid(hass, "switch", "next_day_3"))
     assert vesper.state == "off"

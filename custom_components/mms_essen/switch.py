@@ -66,6 +66,9 @@ class MmsNextDaySwitch(MmsEntity, SwitchEntity):
             "date": day.day.isoformat(),
             "menu": menu.clean_text,
             "price": menu.price,
+            "allergens": menu.allergens,
+            "ingredients": menu.ingredients,
+            "additives": menu.additives,
             "order_deadline": menu.order_deadline.isoformat() if menu.order_deadline else None,
             "cancel_deadline": menu.cancel_deadline.isoformat() if menu.cancel_deadline else None,
         }

@@ -65,7 +65,7 @@ async def test_diagnostics_redacted(hass: HomeAssistant, setup) -> None:  # noqa
     text = json.dumps(diag, ensure_ascii=False)
     for secret in (PASSWORD, "100000", "TESTBESTELLER", "TESTKUNDE", "Test Kind", "Kita Beispiel", "TOKEN"):
         assert secret not in text, secret
-    assert diag["integration_version"] == "0.2.0"
+    assert diag["integration_version"] == "0.3.0"
     assert diag["entry"]["data"]["mandant_id"] == "105008-boerdekueche"
     assert diag["days"]["2026-12-18"]["menus"]["1"]["text"].startswith("Backfischfilet")
     assert "speiseplan/kundeAPI_1_5_1" in diag["last_responses"]

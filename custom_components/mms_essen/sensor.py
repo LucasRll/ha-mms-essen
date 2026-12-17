@@ -16,7 +16,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.util import dt as dt_util
 
-from .api import Day
+from .api import Day, Menu
 from .coordinator import MmsConfigEntry, MmsCoordinator, MmsData
 from .entity import MmsEntity
 
@@ -34,20 +34,42 @@ def _day_attrs(day: Day | None) -> dict[str, Any]:
                 "menu": m.clean_text,
                 "price": m.price,
                 "ordered": m.ordered,
+                "allergens": m.allergens,
+                "ingredients": m.ingredients,
+                "additives": m.additives,
             }
             for m in sorted(day.menus.values(), key=lambda m: m.group)
         ],
     }
 
 
-def _main_menu_text(day: Day | None) -> str | None:
-    """Text of the 'real' meal of a day (the one with a description)."""
+def _main_menu(day: Day | None) -> Menu | None:
+    """The 'real' meal of a day (the one with a description)."""
     if day is None or day.closed:
         return None
     for menu in sorted(day.menus.values(), key=lambda m: m.group):
         if menu.clean_text and menu.clean_text != menu.name:
-            return menu.clean_text[:255]
+            return menu
     return None
+
+
+def _main_menu_text(day: Day | None) -> str | None:
+    menu = _main_menu(day)
+    return menu.clean_text[:255] if menu else None
+
+
+def _menu_day_attrs(day: Day | None) -> dict[str, Any]:
+    """Day attributes plus allergens/ingredients/additives of the main meal."""
+    attrs = _day_attrs(day)
+    menu = _main_menu(day)
+    if menu:
+        attrs = {
+            "allergens": menu.allergens,
+            "ingredients": menu.ingredients,
+            "additives": menu.additives,
+            **attrs,
+        }
+    return attrs
 
 
 def _ordered_names(day: Day | None) -> str | None:
@@ -104,14 +126,14 @@ SENSORS: tuple[MmsSensorDescription, ...] = (
         translation_key="menu_today",
         icon="mdi:silverware-variant",
         value_fn=lambda d: _main_menu_text(d.days.get(_today())),
-        attr_fn=lambda d: _day_attrs(d.days.get(_today())),
+        attr_fn=lambda d: _menu_day_attrs(d.days.get(_today())),
     ),
     MmsSensorDescription(
         key="menu_next_day",
         translation_key="menu_next_day",
         icon="mdi:silverware-variant",
         value_fn=lambda d: _main_menu_text(d.next_plan_day(_today())),
-        attr_fn=lambda d: _day_attrs(d.next_plan_day(_today())),
+        attr_fn=lambda d: _menu_day_attrs(d.next_plan_day(_today())),
     ),
     MmsSensorDescription(
         key="next_ordered_day",

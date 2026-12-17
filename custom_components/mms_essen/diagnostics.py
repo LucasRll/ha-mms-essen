@@ -70,6 +70,7 @@ async def async_get_config_entry_diagnostics(hass: HomeAssistant, entry: MmsConf
                         "menu_id": m.menu_id,
                         "name": m.name,
                         "text": m.clean_text,
+                        "codes": m.codes,
                         "price": m.price,
                         "order_deadline": m.order_deadline,
                         "cancel_deadline": m.cancel_deadline,

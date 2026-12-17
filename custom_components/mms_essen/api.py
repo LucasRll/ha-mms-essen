@@ -23,6 +23,8 @@ from typing import Any
 
 import aiohttp
 
+from .codes import additives, allergens, extract_codes, ingredients, strip_codes
+
 _LOGGER = logging.getLogger(__name__)
 
 DEFAULT_BASE_URL = "https://proxy.mms-rcs.de"
@@ -71,15 +73,11 @@ class MmsDeadlineError(MmsError):
         self.items = items
 
 
-_CODE = r"(?:[a-z]\d?|\d{1,2})(?![a-zäöüß\d])"
-_ALLERGEN_RE = re.compile(rf"\(\s*{_CODE}(?:\s*,\s*{_CODE})*\s*,?\s*\)?")
-
-
 def clean_menu_text(text: str | None) -> str:
     """Remove [br] markers and allergen/additive codes like ``(a1,c,g``."""
     if not text:
         return ""
-    text = _ALLERGEN_RE.sub(" ", text)
+    text = strip_codes(text)
     text = text.replace("[br]", " ")
     text = re.sub(r"\s+", " ", text)
     text = re.sub(r"\s+([,.])", r"\1", text)
@@ -134,6 +132,22 @@ class Menu:
     @property
     def clean_text(self) -> str:
         return clean_menu_text(self.text)
+
+    @property
+    def codes(self) -> list[str]:
+        return extract_codes(self.text)
+
+    @property
+    def allergens(self) -> list[str]:
+        return allergens(self.codes)
+
+    @property
+    def ingredients(self) -> list[str]:
+        return ingredients(self.codes)
+
+    @property
+    def additives(self) -> list[str]:
+        return additives(self.codes)
 
     def can_order(self, now: datetime) -> bool:
         return not self.locked and (self.order_deadline is None or now < self.order_deadline)
